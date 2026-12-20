@@ -1,7 +1,7 @@
 namespace audio_channels;
 
 import std;
-import .internal.core;
+import .internal.audio_channels_core;
 
 struct MixSpec {
     src_ch: i64 = 2,
@@ -28,12 +28,12 @@ fn mix_channels(req: MixSpec&) -> MixResult {
         return MixResult { ok: false, rc: 1, .. };
     }
     if req.src_ch == 2 && req.dst_ch == 1 {
-        let m = core::clamp_s16((req.left + req.right) / 2);
+        let m = audio_channels_core::clamp_s16((req.left + req.right) / 2);
         return MixResult { ok: true, rc: 0, out_l: m, out_r: m };
     }
     if req.src_ch == 1 && req.dst_ch == 2 {
-        let v = core::clamp_s16(req.left);
+        let v = audio_channels_core::clamp_s16(req.left);
         return MixResult { ok: true, rc: 0, out_l: v, out_r: v };
     }
-    return MixResult { ok: true, rc: 0, out_l: core::clamp_s16(req.left), out_r: core::clamp_s16(req.right) };
+    return MixResult { ok: true, rc: 0, out_l: audio_channels_core::clamp_s16(req.left), out_r: audio_channels_core::clamp_s16(req.right) };
 }
