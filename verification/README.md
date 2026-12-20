@@ -1,0 +1,28 @@
+# 有限域契约验证
+
+- 实现提交 `a281dadd4220e5de349728840c04a78d1122d69f`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- [端到端程序](../tests/e2e.k) 通过。验证范围为纯 K 声道混音矩阵(Stereo->Mono 下混与 Mono->Stereo 上混)，防削波饱和限幅至 [-32768,32767] 并校验声道配置。
+- [独立判据及枚举](model.k) 生成 9 个观察值，期望为真的有 4 个，为假的有 5 个。
+- 输入边界为源/目标声道数(0..3)与左右声道样本值共 24 组声道混合验证。
+- 契约文件 SHA-256 为 `19d0f7b4fffd1000b2273d68fe16443e1255b53ec9ee89fdd52f5deceff9e3f6`。
+
+## 结果
+
+```text
+states: 17 generated, 9 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=8 Evaluate=8
+VERDICT: PASS
+states: 19 generated, 10 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=9 Evaluate=9
+VERDICT: PASS
+```
+
+TLC 穷举前 N−1 和全部 N 个观察值。每个编号由 K 测试程序的循环确定。每行包含编号、独立预期、实际判定与后置条件。模型校验判定相符且后置条件成立。检查对象是实际 K 代码在有限域内的结果表，不覆盖未枚举输入、真实并发交错、编译器正确性或外部服务行为。
+
+## 反例
+
+在临时副本把 `    if req.src_ch == 2 && req.dst_ch == 1 {` 改为 `    if req.src_ch == 9 && req.dst_ch == 1 {` 后，第 7 号观察值出现反例。预期 1，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
+
+## 复核
+
+运行 `k run tests/e2e.k` 和 `k run verification/model.k`。正式复核使用 kense 主仓库的 [验证脚本](https://github.com/kense-labs/kense/blob/main/ecosystem/verify.py) 和 dmoka/skills 的 model-check-design 工具。
