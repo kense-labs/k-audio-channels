@@ -1,0 +1,8 @@
+{
+  "scope": "纯 K 声道混音矩阵(Stereo->Mono 下混与 Mono->Stereo 上混)，防削波饱和限幅至 [-32768,32767] 并校验声道配置。",
+  "domain": "源/目标声道数(0..3)与左右声道样本值共 24 组声道混合验证。",
+  "mutant": [
+    "    if req.src_ch == 2 && req.dst_ch == 1 {",
+    "    if req.src_ch == 9 && req.dst_ch == 1 {"
+  ]
+}
