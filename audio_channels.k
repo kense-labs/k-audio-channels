@@ -17,13 +17,13 @@ struct MixResult {
     out_r: i64  = 0,
 }
 
-fn channels_diagnostic(rc: i64) -> const u8[:] {
+inline fn channels_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "unsupported_channel_layout"; }
     return "unknown_error";
 }
 
-fn mix_channels(req: MixSpec&) -> MixResult {
+inline fn mix_channels(req: MixSpec&) -> MixResult {
     if (req.src_ch != 1 && req.src_ch != 2) || (req.dst_ch != 1 && req.dst_ch != 2) {
         return MixResult { ok: false, rc: 1, .. };
     }
